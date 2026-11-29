@@ -13,6 +13,19 @@ nav{display:grid;gap:.45rem}nav button{width:100%}nav small{display:block;color:
 progress{width:100%;accent-color:var(--mint);height:.85rem}dialog{width:min(90vw,29rem);border:1px solid var(--edge);border-radius:1.5rem;background:var(--panel);color:var(--text);padding:1.8rem;text-align:center}dialog::backdrop{background:#090b17cc}.orb{display:grid;place-items:center;margin:1.5rem auto;width:7rem;height:7rem;border-radius:50%;background:#413358;color:var(--purple);font-size:2.65rem}.breathing{animation:breathe 8s infinite ease-in-out}@keyframes breathe{50%{transform:scale(1.18);box-shadow:0 0 2rem #d4b3ff66}}footer{color:var(--muted)}.notice{font-size:.9rem}
 @media(max-width:720px){.grid{grid-template-columns:1fr}nav{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
+
+/* Bruno stays in the lesson header so the topic list and answer text stay tappable. */
+.bruno-track{position:relative;height:68px;margin:.15rem 0 .8rem;border-bottom:1px dashed var(--edge);pointer-events:none}
+.bruno{position:absolute;bottom:0;right:0;width:88px;height:65px}
+.bruno-tail{transform-box:view-box;transform-origin:69px 43px;animation:bruno-wag .72s ease-in-out infinite alternate}
+.bruno-run{display:none}
+.bruno.trotting{animation:bruno-trot .82s ease-out both}
+.bruno.trotting .bruno-sit{display:none}
+.bruno.trotting .bruno-run{display:inline}
+.bruno.trotting .bruno-legs{transform-box:fill-box;transform-origin:50% 0;animation:bruno-stride .18s ease-in-out infinite alternate}
+@keyframes bruno-wag{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+@keyframes bruno-trot{0%{right:calc(100% - 88px);transform:translateY(0)}28%{transform:translateY(-6px)}49%{transform:translateY(0)}70%{transform:translateY(-4px)}100%{right:0;transform:translateY(0)}}
+@keyframes bruno-stride{from{transform:scaleX(.62)}to{transform:scaleX(1.1)}}
 </style>
 <header><div class="brand"><span>✦</span> The Revision Room</div><button id="break">🐾 Bruno break</button></header>
 <main class="layout">
@@ -42,7 +55,14 @@ function showTopic(index, focus = false) {
   const correct = Number(choices.pop());
   const notes = topic.sections.map(([heading, body]) => '<section class="section"><h3>' + heading + '</h3><p>' + body + '</p></section>');
   notes.splice(Math.ceil(notes.length / 2), 0, '<section class="quiz"><div class="eyebrow">Midway check</div><h3>' + question + '</h3><div class="options">' + choices.map((choice, i) => '<button data-choice="' + i + '" aria-pressed="false">' + choice + '</button>').join('') + '</div><p id="feedback" class="feedback" role="status"></p></section>');
-  lesson.innerHTML = '<div class="appear"><div class="eyebrow">' + topic.label + '</div><h2 id="title" tabindex="-1">' + topic.title + '</h2><div class="diagram"><h3>Mechanism or clinical sequence</h3><div class="flow">' + topic.flow.map((step, i) => '<button data-step="' + i + '" aria-pressed="' + (i === 0) + '">' + step + '</button>').join('') + '</div><p id="flow-note" aria-live="polite"></p></div>' + notes.join('') + '<section class="section"><h3>Close the notes and recall</h3><p>Say these answer headings out loud, then fill them in from memory.</p><details><summary>Check your headings</summary><p>' + topic.sections.map(([heading]) => heading).join(' · ') + '</p></details></section><div class="actions"><button class="primary" id="done">' + (completed.has(index) ? '✓ Revised' : 'Mark revised') + '</button><button id="next">' + (index === topics.length - 1 ? 'Back to first topic' : 'Next topic') + '</button></div><a href="' + topic.source + '" target="_blank" rel="noopener">Clinical reference</a></div>';
+  lesson.innerHTML = '<div class="appear"><div class="eyebrow">' + topic.label + '</div><h2 id="title" tabindex="-1">' + topic.title + '</h2><div class="bruno-track" aria-hidden="true"><svg class="bruno" viewBox="0 0 88 65" focusable="false"><path class="bruno-tail" d="M61 45 Q75 46 79 31 Q82 25 85 30 Q85 48 69 53Z" fill="#e6ab63"/><g class="bruno-sit"><path d="M42 29 Q57 29 64 42 Q72 48 72 55 Q72 59 66 59 H38 Q33 58 35 53 L37 38Z" fill="#d99952"/><ellipse cx="38" cy="56" rx="9" ry="4" fill="#f2c48b"/><path d="M54 46 Q58 43 64 49" fill="none" stroke="#b87640" stroke-width="2" stroke-linecap="round"/></g><g class="bruno-run"><ellipse cx="53" cy="40" rx="22" ry="13" fill="#d99952"/><path class="bruno-legs" d="m40 47 -11 9 m18 -8 -4 10 m17 -11 12 8 m-8 -11 9 3" stroke="#e6ab63" stroke-width="5" stroke-linecap="round" fill="none"/></g><path d="M32 35 Q47 36 52 45" stroke="#a4edc7" stroke-width="4" fill="none"/><ellipse cx="32" cy="26" rx="18" ry="15" fill="#f1bc79"/><ellipse cx="16" cy="32" rx="11" ry="7" fill="#ffdcad"/><ellipse cx="8" cy="30" rx="4" ry="3" fill="#302032"/><path d="M34 15 Q46 8 48 21 Q49 32 41 34 Q36 34 36 27Z" fill="#b87640"/><circle cx="23" cy="24" r="2.5" fill="#302032"/><path d="M11 34 Q17 38 21 34" stroke="#8e5740" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></div><div class="diagram"><h3>Mechanism or clinical sequence</h3><div class="flow">' + topic.flow.map((step, i) => '<button data-step="' + i + '" aria-pressed="' + (i === 0) + '">' + step + '</button>').join('') + '</div><p id="flow-note" aria-live="polite"></p></div>' + notes.join('') + '<section class="section"><h3>Close the notes and recall</h3><p>Say these answer headings out loud, then fill them in from memory.</p><details><summary>Check your headings</summary><p>' + topic.sections.map(([heading]) => heading).join(' · ') + '</p></details></section><div class="actions"><button class="primary" id="done">' + (completed.has(index) ? '✓ Revised' : 'Mark revised') + '</button><button id="next">' + (index === topics.length - 1 ? 'Back to first topic' : 'Next topic') + '</button></div><a href="' + topic.source + '" target="_blank" rel="noopener">Clinical reference</a></div>';
+  const bruno = lesson.querySelector('.bruno');
+  if (focus && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    bruno.classList.add('trotting');
+    bruno.addEventListener('animationend', event => {
+      if (event.animationName === 'bruno-trot') bruno.classList.remove('trotting');
+    });
+  }
   const steps = [...lesson.querySelectorAll('[data-step]')];
   function showStep(step) {
     steps.forEach((button, i) => button.setAttribute('aria-pressed', i === step));
